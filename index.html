@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Shuffleboard scores</title>
-<meta name="claude:search" content="A score keeper for Dutch shuffleboard (sjoelen, sjoelbak) for up to ten named players. Count the discs in the 2, 3, 4 and 1 sections and it works out sets of 20 and leftovers, over any combination of right hand, left hand and both hands rounds. Clean white page with a bold orange board beside the score table. Keeps past games and personal bests.">
+<meta name="claude:search" content="A score keeper for Dutch shuffleboard (sjoelen, sjoelbak) for up to ten named players. Count the discs in the 2, 3, 4 and 1 sections and it works out sets of 20 and leftovers, over any combination of right hand, left hand and both hands rounds. Clean white page with a bold orange board beside the score table. Players can be adults or children, with optional separate leaderboards. Keeps past games and personal bests.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#131110" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
@@ -77,6 +77,12 @@ main{max-width:1240px;margin:auto;padding:8px max(16px,2.5vw) 90px}
 .slide span{display:flex;justify-content:flex-end;min-width:84px;height:54px;border-radius:99px;background:var(--dark);color:#fff}
 .slide .num{padding:0 20px;font-size:27px;line-height:54px}
 .run.win .slide span{background:#fff;color:var(--dark)}
+#split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px 22px;margin-top:14px;padding-top:18px;border-top:2px solid var(--lane)}
+#split h3{font-size:22px;padding:0 4px 4px;overflow-wrap:anywhere}
+#stand{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 22px;margin:6px 0 22px}
+#stand h3{font-size:18px}#stand ol{list-style:none;margin:6px 0 0;padding:0}
+#stand li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--rule)}#stand li span{flex:1;overflow-wrap:anywhere}#stand li b:first-child{color:var(--soft);font-weight:500}
+td small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 /* tables */
 table{width:100%;border-collapse:collapse;margin:14px 0 18px}
 th{font-size:14px;color:var(--soft);font-weight:500;text-align:center;padding:4px}
@@ -95,11 +101,13 @@ td.num{font-size:23px;height:46px}
 #add input{background:var(--fill)}
 #names button{background:none;padding:0;width:44px;flex:none}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#names .kind{width:68px;background:var(--fill);font-size:15px;border-radius:99px;margin-right:4px}
 #add{display:flex;gap:8px}
 #known{margin:18px 0}#known .row{gap:8px;margin-top:8px}#chips button{border-radius:99px}
-#rounds{border:0;padding:0;margin:20px 0 0}legend{font-size:20px;font-weight:700;padding:0}
-#hands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
-#hands button{padding:8px 4px;min-height:52px;color:var(--soft)}#hands button[aria-pressed=true]{background:var(--board);color:var(--dark)}
+#rounds,#boards{border:0;padding:0;margin:20px 0 0}legend{font-size:20px;font-weight:700;padding:0}
+#hands,#kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+#kinds{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+#hands button,#kinds button{padding:8px 4px;min-height:52px;color:var(--soft)}#hands button[aria-pressed=true],#kinds button[aria-pressed=true]{background:var(--board);color:var(--dark)}
 #msg{color:var(--bad);font-weight:600;min-height:24px;margin:8px 0}
 #past{display:grid;gap:18px}
 .game{border-top:1px solid var(--rule);padding:16px 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
@@ -108,7 +116,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stroke
 #toast button{background:var(--board);color:var(--dark)}
 @media(min-width:900px){#toast{left:auto;right:2.5vw;transform:none}}
 @media(max-width:899px){#table{grid-template-columns:minmax(0,1fr)}.setup #board{order:2}}
-@media(max-width:600px){nav{width:100%}nav button{flex:1;padding:6px}#board{padding:14px;border-radius:24px}.four{gap:7px}.lane{padding:7px;border-radius:14px}#pts{font-size:66px}#who h2{font-size:32px}.pins{gap:3px}.pins i{width:6px;height:6px}.gate>div{padding:0 4px}
+@media(max-width:600px){#names button{width:36px}#names .kind{width:60px}#names input{padding:0 6px}nav{width:100%}nav button{flex:1;padding:6px}#board{padding:14px;border-radius:24px}.four{gap:7px}.lane{padding:7px;border-radius:14px}#pts{font-size:66px}#who h2{font-size:32px}.pins{gap:3px}.pins i{width:6px;height:6px}.gate>div{padding:0 4px}
 .stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:8px 0}.stack td{border:0;text-align:left;height:auto}.stack td:first-child{grid-column:1/-1}.stack td::before{content:attr(data-l);display:block;font:500 13px Outfit,sans-serif;color:var(--soft)}.stack td:first-child::before{display:none}}
 @media(prefers-reduced-motion:reduce){.disc{animation:none}button{transition:none}}
 </style></head><body>
@@ -140,6 +148,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stroke
   <form id="add"><input id="newname" maxlength="24" placeholder="Player name" aria-label="Player name" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button>Add</button></form>
   <div id="known"><span class="soft">Played before</span><div class="row" id="chips"></div></div>
   <fieldset id="rounds"><legend>Rounds to play</legend><div id="hands"></div><p id="handnote" class="soft"></p></fieldset>
+  <fieldset id="boards"><legend>Leaderboards</legend><div id="kinds"><button type="button" data-g="">Overall only</button><button type="button" data-g="1">Overall, adults and children</button></div><p id="kindnote" class="soft"></p></fieldset>
   <p id="msg" role="alert"></p>
   <div class="row"><button id="start" class="go"></button><button id="back">Cancel</button></div>
  </section>
@@ -175,6 +184,7 @@ function mix(base,mine,theirs){
   if(pick(g=>g.deleted))return{id:mine.id,deleted:true,updated:0};
   const g={id:mine.id,created:mine.created||theirs.created,players:copy(pick(g=>g.players)||mine.players||theirs.players),rounds:{}};
   const h=pick(g=>g.hands);if(h)g.hands=[...h];
+  g.groups=!!pick(g=>g.groups);
   for(const[r]of R){g.rounds[r]={};for(const p of g.players){const c=pick(x=>x.rounds?.[r]?.[p.id]);if(c)g.rounds[r][p.id]=[...c]}}
   return g;
 }
@@ -230,8 +240,10 @@ const cells=(g,r,p)=>g.rounds[r]?.[p];
 const pt=(g,r,p)=>{const c=cells(g,r,p);return c?calc(c).total:null};
 const total=(g,p)=>sum(hands(g).map(([r])=>pt(g,r,p)||0));
 const next=g=>{for(const[r]of hands(g))for(const p of g.players)if(!cells(g,r,p.id))return{r,p:p.id};return null};
-const winners=g=>{const m=Math.max(...g.players.map(p=>total(g,p.id)));return g.players.filter(p=>total(g,p.id)===m)};
-const known=()=>{const o=new Map;for(const g of games())for(const p of g.players)if(!o.has(key(p.name)))o.set(key(p.name),p.name);return[...o.values()]};
+const winners=(g,ps=g.players)=>{const m=Math.max(...ps.map(p=>total(g,p.id)));return ps.filter(p=>total(g,p.id)===m)};
+const ranked=(g,ps)=>[...ps].sort((a,b)=>total(g,b.id)-total(g,a.id));
+const groups=g=>g.groups?[['Adults',g.players.filter(p=>!p.kid)],['Children',g.players.filter(p=>p.kid)]].filter(x=>x[1].length):[];
+const known=()=>{const o=new Map;for(const g of games())for(const p of g.players)if(!o.has(key(p.name)))o.set(key(p.name),{name:p.name,kid:!!p.kid});return[...o.values()]};
 
 /* ---- screen state ---- */
 let S={view:'setup',gid:null,sel:null,c:[0,0,0,0],turn:'',form:null};
@@ -240,7 +252,7 @@ const game=()=>{const g=M[S.gid]?.g;return g&&!g.deleted?g:null};
 const turn=()=>{const g=game();return g&&(S.sel&&hands(g).some(x=>x[0]===S.sel.r)&&g.players.some(p=>p.id===S.sel.p)?S.sel:next(g))};
 const stash=()=>{try{localStorage.setItem(DR,JSON.stringify({turn:S.turn,c:S.c,sel:S.sel,gid:S.gid}))}catch{}};
 function newForm(g){
-  S.form=g?{gid:g.id,hands:hands(g).map(x=>x[0]),players:copy(g.players)}:{gid:null,hands:hands(games()[0]||{}).map(x=>x[0]),players:(games()[0]?.players||[]).map(p=>({id:uid(),name:p.name}))};
+  S.form=g?{gid:g.id,groups:!!g.groups,hands:hands(g).map(x=>x[0]),players:copy(g.players)}:{gid:null,groups:false,hands:hands(games()[0]||{}).map(x=>x[0]),players:(games()[0]?.players||[]).map(p=>({id:uid(),kid:!!p.kid,name:p.name}))};
   S.view='setup';$('newname').value='';$('msg').textContent='';render();
 }
 const open=id=>{S.gid=id;S.sel=null;S.turn='';S.view='play';render();scrollTo(0,0)};
@@ -308,9 +320,11 @@ function render(){
   if(v==='setup'){$('whoname').textContent='How it scores';$('whohand').textContent='';S.turn='';S.c=[0,0,0,0];paint();drawForm();return}
   if(done){
     const w=winners(g),top=Math.max(1,total(g,w[0].id));
-    $('whoname').textContent=w.length>1?`${list(w.map(p=>p.name))} tie`:g.players.length>1?`${w[0].name} wins`:'Final score';
+    const says=(w,ps)=>w.length>1?`${list(w.map(p=>p.name))} tie`:ps.length>1?`${w[0].name} wins`:w[0].name,G=groups(g);
+    $('whoname').textContent=g.players.length>1?says(w,g.players)+(G.length?' overall':''):'Final score';
     $('whohand').textContent=w.length>1?`Joint winners on ${total(g,w[0].id)}`:'Game complete';
-    $('runs').innerHTML=[...g.players].sort((a,b)=>total(g,b.id)-total(g,a.id)).map(p=>`<div class="run${w.includes(p)?' win':''}"><b>${esc(p.name)}</b><div class="slide"><span style="width:${total(g,p.id)/top*100}%"><i class="num" style="font-style:normal">${total(g,p.id)}</i></span></div></div>`).join('');
+    const bars=ps=>{const w=winners(g,ps);return ranked(g,ps).map(p=>`<div class="run${w.includes(p)?' win':''}"><b>${esc(p.name)}</b><div class="slide"><span style="width:${total(g,p.id)/top*100}%"><i class="num" style="font-style:normal">${total(g,p.id)}</i></span></div></div>`).join('')};
+    $('runs').innerHTML=bars(g.players)+(G.length?`<div id="split">${G.map(([n,ps])=>`<section><h3>${n}: ${esc(says(winners(g,ps),ps))}</h3>${bars(ps)}</section>`).join('')}</div>`:'');
   }else{
     const p=g.players.find(p=>p.id===t.p),had=cells(g,t.r,t.p),k=[g.id,t.r,t.p].join();
     if(S.turn!==k){S.turn=k;S.c=had?[...had]:[0,0,0,0];
@@ -324,32 +338,38 @@ function render(){
 function drawSheet(g,t){
   const H=hands(g),ri=t?H.findIndex(x=>x[0]===t.r):-1,pi=t?g.players.findIndex(p=>p.id===t.p):-1;
   $('sheet').innerHTML=`<h2>${t?H[ri][1]:'Final scores'}</h2><p class="soft">${t?`Round ${ri+1} of ${H.length}, player ${pi+1} of ${g.players.length}. `:''}Tap any score to correct it.</p>
-<table><thead><tr><th>Player</th>${H.map(x=>`<th>${x[2]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${g.players.map(p=>`<tr><td>${esc(p.name)}</td>${H.map(([r,h])=>{const s=pt(g,r,p.id),now=t&&t.r===r&&t.p===p.id;return`<td><button class="cell num${now?' now':''}" data-r="${r}" data-p="${esc(p.id)}" aria-label="${esc(p.name)}, ${h}: ${s??'not played'}">${s??(now?'…':'–')}</button></td>`}).join('')}<td class="num">${total(g,p.id)}</td></tr>`).join('')}</tbody></table>
-<div class="row">${t?'':'<button class="go" data-a="again">Play again</button>'}<button data-a="edit">Change order, players or rounds</button></div>`;
+<table><thead><tr><th>Player</th>${H.map(x=>`<th>${x[2]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${g.players.map(p=>`<tr><td>${esc(p.name)}${g.groups?`<small>${p.kid?'Child':'Adult'}</small>`:''}</td>${H.map(([r,h])=>{const s=pt(g,r,p.id),now=t&&t.r===r&&t.p===p.id;return`<td><button class="cell num${now?' now':''}" data-r="${r}" data-p="${esc(p.id)}" aria-label="${esc(p.name)}, ${h}: ${s??'not played'}">${s??(now?'…':'–')}</button></td>`}).join('')}<td class="num">${total(g,p.id)}</td></tr>`).join('')}</tbody></table>
+${t&&g.groups&&g.players.some(p=>hands(g).some(([r])=>cells(g,r,p.id)))?`<div id="stand">${[['Overall',g.players],...groups(g)].map(([n,ps])=>`<section><h3>${n}</h3><ol>${ranked(g,ps).map(p=>`<li><b>${1+ps.filter(q=>total(g,q.id)>total(g,p.id)).length}</b><span>${esc(p.name)}</span><b>${total(g,p.id)}</b></li>`).join('')}</ol></section>`).join('')}</div>`:''}
+<div class="row">${t?'':'<button class="go" data-a="again">Play again</button>'}<button data-a="edit">Change game</button></div>`;
 }
 $('sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a==='edit')return newForm(game());
-  if(b.dataset.a==='again')return begin(game().players,hands(game()).map(x=>x[0]));
+  if(b.dataset.a==='again')return begin(game().players,hands(game()).map(x=>x[0]),game().groups);
   S.sel={r:b.dataset.r,p:b.dataset.p};render();if(innerWidth<900)scrollTo({top:0})};
 
 /* ---- players ---- */
-const begin=(ps,hs)=>{const g={id:uid(),created:Date.now(),hands:hs,players:ps.map(p=>({id:uid(),name:p.name})),rounds:{r:{},l:{},b:{}}};put(g);S.form=null;open(g.id)};
+const begin=(ps,hs,gr)=>{const g={id:uid(),created:Date.now(),hands:hs,groups:!!gr,players:ps.map(p=>({id:uid(),kid:!!p.kid,name:p.name})),rounds:{r:{},l:{},b:{}}};put(g);S.form=null;open(g.id)};
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 function drawForm(){
-  const f=S.form;$('setuph').textContent=f.gid?'Change game':'Who’s playing?';$('start').textContent=f.gid?'Save changes':'Start game';$('back').hidden=!f.gid;$('setupnote').textContent=f.gid?'Use the arrows to change the playing order. Scores move with each player.':'Up to 10 players. Use the arrows to set the playing order.';
-  $('names').innerHTML=f.players.map((p,i)=>`<li><span class="num">${i+1}</span><input id="pn${i}" data-i="${i}" maxlength="24" value="${esc(p.name)}" aria-label="Name of player ${i+1}" autocomplete="off"><button data-i="${i}" data-a="up" ${i?'':'disabled'} aria-label="Move ${esc(p.name)} up">${ic('M12 19V5M6 11l6-6 6 6')}</button><button data-i="${i}" data-a="down" ${i<f.players.length-1?'':'disabled'} aria-label="Move ${esc(p.name)} down">${ic('M12 5v14M6 13l6 6 6-6')}</button><button data-i="${i}" data-a="del" aria-label="Remove ${esc(p.name)}">${ic('M6 6l12 12M18 6L6 18')}</button></li>`).join('');
-  $('add').hidden=f.players.length>=10;rounds();chips();
+  const f=S.form;$('setuph').textContent=f.gid?'Change game':'Who’s playing?';$('start').textContent=f.gid?'Save changes':'Start game';$('back').hidden=!f.gid;$('setupnote').textContent=f.gid?'Tap Adult or Child to switch. Use the arrows to change the playing order. Scores move with each player.':'Up to 10 players. Tap Adult or Child to switch, and use the arrows to set the playing order.';
+  $('names').innerHTML=f.players.map((p,i)=>`<li><span class="num">${i+1}</span><input id="pn${i}" data-i="${i}" maxlength="24" value="${esc(p.name)}" aria-label="Name of player ${i+1}" autocomplete="off"><button class="kind" data-i="${i}" data-a="kid" aria-label="${esc(p.name)} is ${p.kid?'a child':'an adult'}. Tap to change.">${p.kid?'Child':'Adult'}</button><button data-i="${i}" data-a="up" ${i?'':'disabled'} aria-label="Move ${esc(p.name)} up">${ic('M12 19V5M6 11l6-6 6 6')}</button><button data-i="${i}" data-a="down" ${i<f.players.length-1?'':'disabled'} aria-label="Move ${esc(p.name)} down">${ic('M12 5v14M6 13l6 6 6-6')}</button><button data-i="${i}" data-a="del" aria-label="Remove ${esc(p.name)}">${ic('M6 6l12 12M18 6L6 18')}</button></li>`).join('');
+  $('add').hidden=f.players.length>=10;rounds();kinds();chips();
 }
 function rounds(){
   $('hands').innerHTML=R.map(([r,h])=>`<button type="button" id="hand-${r}" data-r="${r}" aria-pressed="${S.form.hands.includes(r)}">${h}</button>`).join('');
   $('handnote').textContent=S.form.gid?'If you turn a round off, its scores are kept but not counted.':'Tap to turn a round on or off. They’re played in this order.';
 }
+function kinds(){
+  for(const b of $('kinds').children)b.setAttribute('aria-pressed',!!b.dataset.g===!!S.form.groups);
+  $('kindnote').textContent=S.form.groups?'One game with three winners: overall, best adult and best child.':'Everyone plays in one game with one leaderboard.';
+}
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fresh=false;S.form.groups=!!b.dataset.g;$('msg').textContent='';kinds()};
 $('hands').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fresh=false;const h=S.form.hands,x=b.dataset.r;
   S.form.hands=R.map(y=>y[0]).filter(y=>y===x?!h.includes(y):h.includes(y));$('msg').textContent='';rounds();$('hand-'+x).focus()};
 function chips(){
-  if(!S.form)return;const have=new Set(S.form.players.map(p=>key(p.name))),k=known().filter(n=>!have.has(key(n)));
+  if(!S.form)return;const have=new Set(S.form.players.map(p=>key(p.name))),k=known().filter(n=>!have.has(key(n.name)));
   $('known').hidden=!k.length||S.form.players.length>=10;
-  $('chips').innerHTML=k.slice(0,30).map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+  $('chips').innerHTML=k.slice(0,30).map(n=>`<button type="button" data-n="${esc(n.name)}">${esc(n.name)}</button>`).join('');
 }
 function addName(n){
   n=n.trim();S.fresh=false;const ps=S.form.players;let m='';
@@ -357,7 +377,7 @@ function addName(n){
   if(ps.length>=10)m='That’s the full 10 players.';
   else if(ps.some(p=>key(p.name)===key(n)))m=`${n} is already playing. Use a different name.`;
   $('msg').textContent=m;if(m)return false;
-  ps.push({id:uid(),name:n});drawForm();return true;
+  ps.push({id:uid(),kid:!!known().find(k=>key(k.name)===key(n))?.kid,name:n});drawForm();return true;
 }
 $('add').onsubmit=e=>{e.preventDefault();if(addName($('newname').value))$('newname').value='';$('newname').focus()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b)addName(b.dataset.n)};
@@ -365,16 +385,17 @@ $('names').oninput=e=>{S.fresh=false;S.form.players[e.target.dataset.i].name=e.t
 $('names').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fresh=false;const ps=S.form.players,i=+b.dataset.i,a=b.dataset.a;
   if(a==='del'){const[p]=ps.splice(i,1),f=S.form;toast(`${p.name||'Player'} removed.`,()=>{if(S.form===f&&ps.length<10){ps.splice(i,0,p);drawForm()}})}
+  else if(a==='kid')ps[i].kid=!ps[i].kid;
   else{const j=a==='up'?i-1:i+1;[ps[i],ps[j]]=[ps[j],ps[i]]}
   $('msg').textContent='';drawForm()};
 $('start').onclick=()=>{
   if(!addName($('newname').value))return;$('newname').value='';
-  const f=S.form,ps=f.players.map(p=>({id:p.id,name:p.name.trim()}));
-  const bad=!f.hands.length?'Choose at least one round to play.':!ps.length?'Add at least one player.':ps.some(p=>!p.name)?'Every player needs a name.':new Set(ps.map(p=>key(p.name))).size<ps.length?'Two players have the same name.':'';
+  const f=S.form,ps=f.players.map(p=>({id:p.id,kid:!!p.kid,name:p.name.trim()}));
+  const bad=!f.hands.length?'Choose at least one round to play.':!ps.length?'Add at least one player.':ps.some(p=>!p.name)?'Every player needs a name.':new Set(ps.map(p=>key(p.name))).size<ps.length?'Two players have the same name.':f.groups&&new Set(ps.map(p=>p.kid)).size<2?'Separate leaderboards need at least one adult and one child.':'';
   if(bad)return $('msg').textContent=bad;
-  if(!f.gid)return begin(ps,f.hands);
-  const old=M[f.gid]?.g;if(!old||old.deleted)return begin(ps,f.hands);
-  const g=copy(old);g.players=ps;g.hands=f.hands;
+  if(!f.gid)return begin(ps,f.hands,f.groups);
+  const old=M[f.gid]?.g;if(!old||old.deleted)return begin(ps,f.hands,f.groups);
+  const g=copy(old);g.players=ps;g.hands=f.hands;g.groups=f.groups;
   for(const[r]of R)for(const p in g.rounds[r]||{})if(!ps.some(x=>x.id===p))delete g.rounds[r][p];
   put(g);S.form=null;open(g.id);
 };
@@ -384,15 +405,15 @@ $('back').onclick=()=>{const id=S.form.gid;S.form=null;open(id)};
 function drawPast(){
   const gs=games(),B=new Map;
   for(const g of [...gs].reverse()){const fin=!next(g),w=fin&&g.players.length>1?winners(g):[];
-    for(const p of g.players){const b=B.get(key(p.name))||{games:0,wins:0,t:null,r:null,l:null,b:null};b.name=p.name;
+    for(const p of g.players){const b=B.get(key(p.name))||{games:0,wins:0,gw:0,t:null,r:null,l:null,b:null};b.name=p.name;
       for(const[r]of hands(g)){const s=pt(g,r,p.id);if(s!=null)b[r]=Math.max(b[r]??0,s)}
-      if(fin){b.games++;if(hands(g).length===3)b.t=Math.max(b.t??0,total(g,p.id));if(w.includes(p))b.wins++}
+      if(fin){b.games++;if(hands(g).length===3)b.t=Math.max(b.t??0,total(g,p.id));if(w.includes(p))b.wins++;if(groups(g).some(([,ps])=>ps.length>1&&ps.includes(p)&&winners(g,ps).includes(p)))b.gw++}
       B.set(key(p.name),b)}}
   const rows=[...B.values()].filter(b=>b.games||b.r!=null||b.l!=null||b.b!=null).sort((a,b)=>(b.t??-1)-(a.t??-1));
-  const H=[['t','All three'],['r','Right'],['l','Left'],['b','Both'],['wins','Wins'],['games','Games']];
+  const H=[['t','All three'],['r','Right'],['l','Left'],['b','Both'],['wins',gs.some(g=>g.groups)?'Overall wins':'Wins'],...(gs.some(g=>g.groups)?[['gw','Group wins']]:[]),['games','Games']];
   $('bests').innerHTML='<h2>Personal bests</h2><p class="soft">“All three” is the best total from games with right, left and both hands.</p>'+(rows.length?`<table class="stack"><thead><tr><th>Player</th>${H.map(h=>`<th>${h[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(b=>`<tr><td>${esc(b.name)}</td>${H.map(h=>`<td class="num" data-l="${h[1]}">${b[h[0]]??'–'}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="soft">Bests appear here once scores are saved.</p>');
   $('games').innerHTML='<h2>Past games</h2>'+(gs.length?gs.map(g=>{const fin=!next(g),w=winners(g),d=new Date(g.created);
-    return`<div class="game"><div><h3>${fin?(w.length>1?esc(list(w.map(p=>p.name)))+' tied':g.players.length>1?esc(w[0].name)+' won':esc(w[0].name)+' played solo'):'Not finished'}</h3><p class="soft">${d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}, ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${hands(g).length<3?'. '+list(hands(g).map((x,i)=>i?x[1].toLowerCase():x[1]))+' only':''}</p><p>${[...g.players].sort((a,b)=>total(g,b.id)-total(g,a.id)).map(p=>`${esc(p.name)} <b>${total(g,p.id)}</b>`).join(', ')}</p></div><div class="row"><button data-a="open" data-id="${esc(g.id)}">${fin?'View':'Resume'}</button><button data-a="del" data-id="${esc(g.id)}">Delete</button></div></div>`}).join(''):'<p class="soft">No games yet. Start one and it will be kept here.</p>');
+    return`<div class="game"><div><h3>${fin?(w.length>1?esc(list(w.map(p=>p.name)))+' tied':g.players.length>1?esc(w[0].name)+' won':esc(w[0].name)+' played solo'):'Not finished'}</h3><p class="soft">${d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}, ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${hands(g).length<3?'. '+list(hands(g).map((x,i)=>i?x[1].toLowerCase():x[1]))+' only':''}</p><p>${[...g.players].sort((a,b)=>total(g,b.id)-total(g,a.id)).map(p=>`${esc(p.name)} <b>${total(g,p.id)}</b>`).join(', ')}</p>${fin?groups(g).filter(x=>x[1].length>1).map(([n,ps])=>{const w=winners(g,ps);return`<p>${n}: ${esc(list(w.map(p=>p.name)))} ${w.length>1?'tied':'won'}</p>`}).join(''):''}</div><div class="row"><button data-a="open" data-id="${esc(g.id)}">${fin?'View':'Resume'}</button><button data-a="del" data-id="${esc(g.id)}">Delete</button></div></div>`}).join(''):'<p class="soft">No games yet. Start one and it will be kept here.</p>');
 }
 $('games').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
   if(b.dataset.a==='open')return open(id);

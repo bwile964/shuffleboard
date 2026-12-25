@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Shuffleboard scores</title>
-<meta name="claude:search" content="A score keeper for Dutch shuffleboard (sjoelen, sjoelbak) for up to ten named players. Count the discs in the 2, 3, 4 and 1 sections and it works out sets of 20 and leftovers, over any combination of right hand, left hand and both hands rounds. Clean white page with a bold orange board beside the score table. Each player has a little picture icon and can be an adult or a child, with optional separate leaderboards. Keeps past games and personal bests.">
+<meta name="claude:search" content="A score keeper for Dutch shuffleboard (sjoelen, sjoelbak) for up to ten named players. Count the discs in the 2, 3, 4 and 1 sections and it works out sets of 20 and leftovers, over any combination of right hand, left hand and both hands rounds. Clean white page with a bold orange board beside the score table. Each player has a little picture icon or their own photo and can be an adult or a child, with optional separate leaderboards. Keeps past games and personal bests.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#131110" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
@@ -75,6 +75,10 @@ main{max-width:1240px;margin:auto;padding:8px max(16px,2.5vw) 90px}
 .av{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--t);color:var(--dark);font-style:normal;vertical-align:middle}
 .av::before{content:attr(data-i);font:22px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .av.letter::before{font:700 18px/1 Outfit,sans-serif}
+i.photo{background:center/cover}
+#frame{display:block;width:min(280px,100%);aspect-ratio:1;margin:16px auto;border-radius:50%;touch-action:none;cursor:grab;background:var(--fill)}
+#zoom{display:block;width:100%;height:44px;accent-color:var(--board);margin-bottom:12px}#pickmsg{font-weight:600}#pickmsg:not(:empty){margin-bottom:12px}
+#picker{max-height:calc(100% - 32px);overflow:auto}
 .av.s{width:24px;height:24px}.av.s::before{font-size:14px}.av.l{width:52px;height:52px}.av.l::before{font-size:32px}
 #whoname{display:flex;align-items:center;gap:12px}.run b{display:flex;align-items:center;gap:9px}
 .nm{display:flex;align-items:center;gap:10px}.nm>div{overflow-wrap:anywhere}
@@ -168,7 +172,13 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stroke
 </div>
 <div id="past" hidden><section id="share" class="pad" hidden><h2>Share with family</h2><p class="soft">Anyone with this link can see and change your scores, so only send it to family.</p><div class="row" style="margin-top:12px"><button id="copy" class="go">Copy family link</button></div><p id="link" style="overflow-wrap:anywhere;margin-top:10px;user-select:all;-webkit-user-select:all" hidden></p></section><section id="bests" class="pad"></section><section id="games" class="pad"></section></div>
 </main>
-<dialog id="picker" aria-labelledby="pickh"><div><h2 id="pickh"></h2><p class="soft">Faded ones are taken by another player.</p><div id="pics"></div><button id="pickx">Cancel</button></div></dialog>
+<dialog id="picker" aria-labelledby="pickh"><div><h2 id="pickh"></h2><div id="choose"><p class="soft">Faded ones are taken by another player.</p>
+<div id="pics"></div><p id="pickmsg" role="status"></p>
+<div class="row"><button id="upload" class="go">Upload a photo</button><button id="unphoto">Delete this photo</button><button id="pickx">Cancel</button></div>
+<p class="soft" style="margin-top:14px">Photos can be any size. Anyone with your family link can see them.</p><input id="file" type="file" accept="image/*" hidden></div>
+<div id="crop" hidden><p class="soft">Drag the photo to move it.</p><canvas id="frame" width="560" height="560" tabindex="0" role="img" aria-label="Photo position. Drag, or use the arrow keys."></canvas>
+<label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
+<div class="row"><button id="useshot" class="go">Use photo</button><button id="backshot">Back</button></div></div></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 <script type="module">
 {
@@ -190,6 +200,12 @@ const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(M))}catch{}};
 const net=t=>{$('net').hidden=!t;$('net').textContent=t||''};
 const OFF='Offline. Scores are saved here and will be shared when you’re back online.';
 const put=g=>{const m=M[g.id];g.updated=Math.max(Date.now(),(m?.g.updated||0)+1);M[g.id]={g,dirty:true,base:m?.base||null};keep();push()};
+/* P[photo id] = {data: a small JPEG as text ('' once deleted), dirty} */
+let P={}; try{P=JSON.parse(localStorage.getItem(LS+'-photos'))||{}}catch{}
+const keepP=()=>{try{localStorage.setItem(LS+'-photos',JSON.stringify(P))}catch{}};
+const isPhoto=id=>/^photo-/.test(id||'');
+const photo=id=>{const d=isPhoto(id)&&P[id]?.data;return/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||'')?d:''};
+const putPhoto=(id,data)=>{P[id]={data,dirty:true};keepP();push()};
 const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 /* Combine two people's changes to one game: each score is taken from whoever changed it. */
 function mix(base,mine,theirs){
@@ -205,7 +221,11 @@ function mix(base,mine,theirs){
 const stamp=(g,...o)=>{g.updated=Math.max(Date.now(),...o.map(x=>(x?.updated||0)+1));return g};
 async function push(){
   if(!ready||pushing)return; pushing=true;clearTimeout(retry);
-  try{for(let id;id=Object.keys(M).find(k=>M[k].dirty);){
+  try{for(let id;id=Object.keys(P).find(k=>P[k].dirty);){
+    const data=P[id].data;await store.change(id,()=>({id,photo:data,updated:Date.now()}));
+    if(P[id].data===data)P[id].dirty=false;keepP();
+  }
+  for(let id;id=Object.keys(M).find(k=>M[k].dirty);){
     const sent=copy(M[id].g),base=M[id].base;
     const out=await store.change(id,t=>stamp(mix(base,sent,t),t,sent));
     const m=M[id];
@@ -217,7 +237,10 @@ async function push(){
 }
 function merge(snap){
   let ch=false;const seen={},live=!snap.metadata.fromCache;
-  for(const d of snap.docs){const g=d.data(),m=M[d.id];seen[d.id]=1;if(!g||(!g.deleted&&(!Array.isArray(g.players)||!g.rounds)))continue;
+  for(const d of snap.docs)if(isPhoto(d.id)){seen[d.id]=1;const x=String(d.data().photo||'');if(!P[d.id]?.dirty&&P[d.id]?.data!==x){P[d.id]={data:x,dirty:false};ch=true}}
+  if(live)for(const k in P)if(!seen[k]&&!P[k].dirty){delete P[k];ch=true}
+  if(ch)keepP();
+  for(const d of snap.docs){if(isPhoto(d.id))continue;const g=d.data(),m=M[d.id];seen[d.id]=1;if(!g||(!g.deleted&&(!Array.isArray(g.players)||!g.rounds)))continue;
     if(m?.base&&g.updated<=m.base.updated)continue;
     M[d.id]=m?.dirty?{g:stamp(mix(m.base,m.g,g),m.g,g),dirty:true,base:copy(g)}:{g:copy(g),dirty:false,base:copy(g)};ch=true}
   if(live){for(const k in M)if(!seen[k]&&!M[k].dirty){delete M[k];ch=true}}
@@ -260,11 +283,13 @@ const groups=g=>g.groups?[['Adults',g.players.filter(p=>!p.kid)],['Children',g.p
 /* A player's picture is one of these, or their initial if none is set. */
 const PICS=[...'🦊🐼🦁🐸🐵🐯🐰🐨🐶🐱🦄🐧🦉🐢🐙🦖🐝🦋🐬🦈🚀⚽🎸🎨🏆👑🌈⭐🍕🍦'];
 const TINT=['#ffd9b8','#cfe6ff','#fff0a8','#ffd3de','#d6f3d0','#e4dbff'];
+const usable=i=>PICS.includes(i)||!!photo(i);
 const picOf=n=>known().find(k=>key(k.name)===key(n))?.icon||'';
-const av=(p,c='')=>{const i=p.icon||picOf(p.name),n=PICS.indexOf(i);
+const av=(p,c='')=>{const i=usable(p.icon)?p.icon:picOf(p.name),n=PICS.indexOf(i),f=photo(i);
+  if(f)return`<i class="av ${c} photo" aria-hidden="true" style="background-image:url(${f})"></i>`;
   return`<i class="av ${c}${n<0?' letter':''}" aria-hidden="true" data-i="${esc(n<0?([...p.name.trim()][0]||'?').toUpperCase():i)}" style="--t:${TINT[(n<0?p.name.length:n)%TINT.length]}"></i>`};
 const freePic=ps=>{const f=PICS.filter(i=>!ps.some(p=>p.icon===i));return f[Math.floor(Math.random()*f.length)]||''};
-const known=()=>{const o=new Map;for(const g of games())for(const p of g.players){const k=key(p.name),e=o.get(k);if(!e)o.set(k,{name:p.name,kid:!!p.kid,icon:p.icon||''});else if(!e.icon&&p.icon)e.icon=p.icon}return[...o.values()]};
+const known=()=>{const o=new Map;for(const g of games())for(const p of g.players){const k=key(p.name),e=o.get(k);if(!e)o.set(k,{name:p.name,kid:!!p.kid,icon:usable(p.icon)?p.icon:''});else if(!e.icon&&usable(p.icon))e.icon=p.icon}return[...o.values()]};
 
 /* ---- screen state ---- */
 let S={view:'setup',gid:null,sel:null,c:[0,0,0,0],turn:'',form:null};
@@ -273,7 +298,7 @@ const game=()=>{const g=M[S.gid]?.g;return g&&!g.deleted?g:null};
 const turn=()=>{const g=game();return g&&(S.sel&&hands(g).some(x=>x[0]===S.sel.r)&&g.players.some(p=>p.id===S.sel.p)?S.sel:next(g))};
 const stash=()=>{try{localStorage.setItem(DR,JSON.stringify({turn:S.turn,c:S.c,sel:S.sel,gid:S.gid}))}catch{}};
 function newForm(g){
-  S.form=g?{gid:g.id,groups:!!g.groups,hands:hands(g).map(x=>x[0]),players:copy(g.players)}:{gid:null,groups:false,hands:hands(games()[0]||{}).map(x=>x[0]),players:(games()[0]?.players||[]).map(p=>({icon:p.icon||picOf(p.name),id:uid(),kid:!!p.kid,name:p.name}))};
+  S.form=g?{gid:g.id,groups:!!g.groups,hands:hands(g).map(x=>x[0]),players:copy(g.players)}:{gid:null,groups:false,hands:hands(games()[0]||{}).map(x=>x[0]),players:(games()[0]?.players||[]).map(p=>({icon:usable(p.icon)?p.icon:picOf(p.name),id:uid(),kid:!!p.kid,name:p.name}))};
   if(!g)for(const p of S.form.players)p.icon||=freePic(S.form.players);
   S.view='setup';$('newname').value='';$('msg').textContent='';render();
 }
@@ -412,14 +437,43 @@ $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fresh=f
   else if(a==='kid')ps[i].kid=!ps[i].kid;
   else{const j=a==='up'?i-1:i+1;[ps[i],ps[j]]=[ps[j],ps[i]]}
   $('msg').textContent='';drawForm()};
+let picking=0;
+const setPic=x=>{S.form.players[picking].icon=x;$('picker').close();drawForm();document.querySelector(`.pic[data-i="${picking}"]`)?.focus()};
 function pick(i){
-  const ps=S.form.players,p=ps[i];$('pickh').textContent=`Picture for ${p.name||'player '+(i+1)}`;
-  $('pics').innerHTML=PICS.map(x=>`<button type="button" data-x="${x}" aria-label="${x}" aria-pressed="${p.icon===x}" ${ps.some(q=>q!==p&&q.icon===x)?'disabled':''}>${av({name:'',icon:x})}</button>`).join('');
-  $('pics').onclick=e=>{const b=e.target.closest('button');if(!b)return;p.icon=b.dataset.x;$('picker').close();drawForm();document.querySelector(`.pic[data-i="${i}"]`)?.focus()};
-  $('picker').showModal();
+  picking=i;const ps=S.form.players,p=ps[i],own=Object.keys(P).filter(photo);
+  $('pickh').textContent=`Picture for ${p.name||'player '+(i+1)}`;
+  $('pics').innerHTML=[...own,...PICS].map((x,n)=>`<button type="button" data-x="${esc(x)}" aria-label="${isPhoto(x)?'Photo '+(n+1):x}" aria-pressed="${p.icon===x}" ${ps.some(q=>q!==p&&q.icon===x)?'disabled':''}>${av({name:'',icon:x})}</button>`).join('');
+  $('unphoto').hidden=!photo(p.icon);$('pickmsg').textContent='';$('choose').hidden=false;$('crop').hidden=true;
+  if(!$('picker').open)$('picker').showModal();
 }
+$('pics').onclick=e=>{const b=e.target.closest('button');if(b)setPic(b.dataset.x)};
 $('pickx').onclick=()=>$('picker').close();
-$('picker').onclick=e=>{if(e.target===$('picker'))$('picker').close()};
+$('picker').onclick=e=>{if(e.target===$('picker')&&$('crop').hidden)$('picker').close()};
+$('unphoto').onclick=()=>{const p=S.form.players[picking],id=p.icon,was=photo(id);putPhoto(id,'');setPic(freePic(S.form.players));
+  toast('Photo deleted.',()=>{putPhoto(id,was);if(S.form?.players.includes(p))p.icon=id;render()})};
+
+/* Position a photo: drag to move, slide to zoom, then keep a small square copy. */
+let shot=null;
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(!f)return;$('pickmsg').textContent='Opening photo…';
+  const im=new Image,u=URL.createObjectURL(f);
+  im.onload=()=>{URL.revokeObjectURL(u);shot={im,z:1,x:0,y:0};$('zoom').value=1;$('choose').hidden=true;$('crop').hidden=false;frame()};
+  im.onerror=()=>{URL.revokeObjectURL(u);$('pickmsg').textContent='That file couldn’t be opened. Try a JPEG or PNG photo.'};im.src=u};
+function draw(c){  // shot.x and shot.y are how far the photo is moved, as a share of the frame
+  const n=c.width,{im,z}=shot,k=Math.max(n/im.naturalWidth,n/im.naturalHeight)*z,w=im.naturalWidth*k,h=im.naturalHeight*k,g=c.getContext('2d');
+  const lim=(v,d)=>Math.max(-(d-n)/2/n,Math.min((d-n)/2/n,v));shot.x=lim(shot.x,w);shot.y=lim(shot.y,h);
+  g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,n,n);g.drawImage(im,(n-w)/2+shot.x*n,(n-h)/2+shot.y*n,w,h);
+}
+const frame=()=>draw($('frame'));
+$('zoom').oninput=()=>{const z=+$('zoom').value,q=z/shot.z;shot.x*=q;shot.y*=q;shot.z=z;frame()};
+let from=null;
+$('frame').onpointerdown=e=>{from=[e.clientX,e.clientY];$('frame').setPointerCapture(e.pointerId)};
+$('frame').onpointermove=e=>{if(!from)return;const n=$('frame').clientWidth;shot.x+=(e.clientX-from[0])/n;shot.y+=(e.clientY-from[1])/n;from=[e.clientX,e.clientY];frame()};
+$('frame').onpointerup=$('frame').onpointercancel=()=>from=null;
+$('frame').onkeydown=e=>{const d={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[e.key];if(d){e.preventDefault();shot.x+=d[0];shot.y+=d[1];frame()}};
+$('useshot').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=192;draw(c);const id='photo-'+uid();putPhoto(id,c.toDataURL('image/jpeg',.82));shot=null;setPic(id)};
+$('backshot').onclick=()=>{shot=null;pick(picking)};
+$('picker').addEventListener('close',()=>{shot=null;from=null});
 $('start').onclick=()=>{
   if(!addName($('newname').value))return;$('newname').value='';
   const f=S.form,ps=f.players.map(p=>({icon:p.icon||'',id:p.id,kid:!!p.kid,name:p.name.trim()}));

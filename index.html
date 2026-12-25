@@ -284,11 +284,23 @@ const groups=g=>g.groups?[['Adults',g.players.filter(p=>!p.kid)],['Children',g.p
 const PICS=[...'🦊🐼🦁🐸🐵🐯🐰🐨🐶🐱🦄🐧🦉🐢🐙🦖🐝🦋🐬🦈🚀⚽🎸🎨🏆👑🌈⭐🍕🍦'];
 const TINT=['#ffd9b8','#cfe6ff','#fff0a8','#ffd3de','#d6f3d0','#e4dbff'];
 const usable=i=>PICS.includes(i)||!!photo(i);
-const picOf=n=>known().find(k=>key(k.name)===key(n))?.icon||'';
+// pictures chosen for people who haven't played a game yet, kept on this device by name
+let N={}; try{N=JSON.parse(localStorage.getItem(LS+'-pics'))||{}}catch{}
+const picOf=n=>known().find(k=>key(k.name)===key(n))?.icon||(usable(N[key(n)])?N[key(n)]:'');
 const av=(p,c='')=>{const i=usable(p.icon)?p.icon:picOf(p.name),n=PICS.indexOf(i),f=photo(i);
   if(f)return`<i class="av ${c} photo" aria-hidden="true" style="background-image:url(${f})"></i>`;
   return`<i class="av ${c}${n<0?' letter':''}" aria-hidden="true" data-i="${esc(n<0?([...p.name.trim()][0]||'?').toUpperCase():i)}" style="--t:${TINT[(n<0?p.name.length:n)%TINT.length]}"></i>`};
-const freePic=ps=>{const f=PICS.filter(i=>!ps.some(p=>p.icon===i));return f[Math.floor(Math.random()*f.length)]||''};
+// a starting picture picked from the name, so it stays the same after a refresh
+const freePic=(ps,name)=>{const f=PICS.filter(i=>!ps.some(p=>p.icon===i));let h=7;for(const c of key(name))h=(h*31+c.codePointAt(0))%100003;return f[h%f.length]||''};
+/* Save a chosen picture straight away: in the game being changed and in the newest game that person played. */
+function savePic(p,icon){
+  p.icon=icon;const k=key(p.name),todo=new Map;
+  const g=S.form?.gid&&M[S.form.gid]?.g,n=games().find(g=>g.players.some(q=>key(q.name)===k));
+  if(g&&!g.deleted&&g.players.some(q=>q.id===p.id))todo.set(g.id,q=>q.id===p.id);
+  if(n&&!todo.has(n.id))todo.set(n.id,q=>key(q.name)===k);
+  if(k){N[k]=icon;try{localStorage.setItem(LS+'-pics',JSON.stringify(N))}catch{}}
+  for(const[id,is]of todo){const g=copy(M[id].g);for(const q of g.players)if(is(q))q.icon=icon;if(!same(g,M[id].g))put(g)}
+}
 const known=()=>{const o=new Map;for(const g of games())for(const p of g.players){const k=key(p.name),e=o.get(k);if(!e)o.set(k,{name:p.name,kid:!!p.kid,icon:usable(p.icon)?p.icon:''});else if(!e.icon&&usable(p.icon))e.icon=p.icon}return[...o.values()]};
 
 /* ---- screen state ---- */
@@ -299,7 +311,7 @@ const turn=()=>{const g=game();return g&&(S.sel&&hands(g).some(x=>x[0]===S.sel.r
 const stash=()=>{try{localStorage.setItem(DR,JSON.stringify({turn:S.turn,c:S.c,sel:S.sel,gid:S.gid}))}catch{}};
 function newForm(g){
   S.form=g?{gid:g.id,groups:!!g.groups,hands:hands(g).map(x=>x[0]),players:copy(g.players)}:{gid:null,groups:false,hands:hands(games()[0]||{}).map(x=>x[0]),players:(games()[0]?.players||[]).map(p=>({icon:usable(p.icon)?p.icon:picOf(p.name),id:uid(),kid:!!p.kid,name:p.name}))};
-  if(!g)for(const p of S.form.players)p.icon||=freePic(S.form.players);
+  if(!g)for(const p of S.form.players)p.icon||=freePic(S.form.players,p.name);
   S.view='setup';$('newname').value='';$('msg').textContent='';render();
 }
 const open=id=>{S.gid=id;S.sel=null;S.turn='';S.view='play';render();scrollTo(0,0)};
@@ -424,7 +436,7 @@ function addName(n){
   if(ps.length>=10)m='That’s the full 10 players.';
   else if(ps.some(p=>key(p.name)===key(n)))m=`${n} is already playing. Use a different name.`;
   $('msg').textContent=m;if(m)return false;
-  const k=known().find(k=>key(k.name)===key(n)),pic=k?.icon&&!ps.some(p=>p.icon===k.icon)?k.icon:freePic(ps);
+  const k=known().find(k=>key(k.name)===key(n)),had=picOf(n),pic=had&&!ps.some(p=>p.icon===had)?had:freePic(ps,n);
   ps.push({icon:pic,id:uid(),kid:!!k?.kid,name:n});drawForm();return true;
 }
 $('add').onsubmit=e=>{e.preventDefault();if(addName($('newname').value))$('newname').value='';$('newname').focus()};
@@ -438,7 +450,7 @@ $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fresh=f
   else{const j=a==='up'?i-1:i+1;[ps[i],ps[j]]=[ps[j],ps[i]]}
   $('msg').textContent='';drawForm()};
 let picking=0;
-const setPic=x=>{S.form.players[picking].icon=x;$('picker').close();drawForm();document.querySelector(`.pic[data-i="${picking}"]`)?.focus()};
+const setPic=x=>{savePic(S.form.players[picking],x);$('picker').close();drawForm();document.querySelector(`.pic[data-i="${picking}"]`)?.focus()};
 function pick(i){
   picking=i;const ps=S.form.players,p=ps[i],own=Object.keys(P).filter(photo);
   $('pickh').textContent=`Picture for ${p.name||'player '+(i+1)}`;
@@ -449,8 +461,8 @@ function pick(i){
 $('pics').onclick=e=>{const b=e.target.closest('button');if(b)setPic(b.dataset.x)};
 $('pickx').onclick=()=>$('picker').close();
 $('picker').onclick=e=>{if(e.target===$('picker')&&$('crop').hidden)$('picker').close()};
-$('unphoto').onclick=()=>{const p=S.form.players[picking],id=p.icon,was=photo(id);putPhoto(id,'');setPic(freePic(S.form.players));
-  toast('Photo deleted.',()=>{putPhoto(id,was);if(S.form?.players.includes(p))p.icon=id;render()})};
+$('unphoto').onclick=()=>{const p=S.form.players[picking],id=p.icon,was=photo(id);putPhoto(id,'');setPic(freePic(S.form.players,p.name));
+  toast('Photo deleted.',()=>{putPhoto(id,was);savePic(p,id);render()})};
 
 /* Position a photo: drag to move, slide to zoom, then keep a small square copy. */
 let shot=null;
